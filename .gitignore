@@ -5,5 +5,5 @@
 # Local firewall export contains password hashes; provide it outside public Git
 /palo-dual-isp-simple-configs/firewall.xml
 
-# Separate local automation utility and its credentials
-/mcp-lab-server/
+# Generated Python package metadata
+/mcp-lab-server/mcp_lab_server.egg-info/

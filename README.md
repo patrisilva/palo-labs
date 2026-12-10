@@ -6,7 +6,7 @@ not as a production-ready reference design.
 
 ## What the lab demonstrates
 
-- Two ISP routers connected to the Palo Alto firewall.
+- Two ISP routers connected to the Palo Alto firewall. Firewall has a BGP session with the two ISP, getting default route from both. ECMP is being used, to use both at the same time.
 - Four leaf switches connected redundantly to pairs of Arista cEOS spines.
 - Two super-spines provide inter-pod transit and connect the fabric to the
   firewall.
@@ -42,6 +42,8 @@ VLAN 20. The firewall inspects traffic between the two VLANs.
   repository**; see the firewall configuration section below.
 - `configs/` and `clab-palo-dual-isp-simple/` — generated runtime state and
   configuration snapshots; excluded from publication.
+- `mcp-lab-server/` — Python MCP server for inspecting and managing devices in
+  the lab; see its [README](./mcp-lab-server/README.md).
 
 The EOS `.cfg` files are configuration references and are not currently
 attached to the switch nodes through `startup-config` in the topology. Apply
@@ -103,3 +105,43 @@ show mlag
 Generate client traffic before expecting remote MAC addresses in the VXLAN
 address table. VLAN 10-to-VLAN 20 testing also requires the firewall interfaces,
 routes, and security policy to be configured and committed.
+
+## MCP device-management server
+
+The optional Python server in `mcp-lab-server/` exposes the lab inventory and
+device operations to MCP-compatible clients. It reads supported devices and
+their management addresses from the Containerlab topology.
+
+Available tools:
+
+- `list_devices` and `get_device_info` report the supported devices and their
+  management addresses.
+- `run_show_command` runs operational/show commands.
+- `run_commands` sends an ordered list of commands when called with
+  `confirm=true`.
+- `configure_device` applies configuration lines with platform-specific
+  command handling; it also requires `confirm=true`. Cisco IOL and EOS can use
+  `write memory` when requested. PAN-OS changes are not committed automatically:
+  provide the intended `commit` command explicitly.
+
+Supported platforms and transports:
+
+- Cisco IOL: SSH.
+- Arista cEOS: SSH or eAPI; `auto` prefers eAPI for show commands and can fall
+  back to SSH.
+- Palo Alto PAN-OS: SSH or XML API.
+
+The server supports local stdio transport by default, Streamable HTTP, and
+legacy SSE. Follow `mcp-lab-server/README.md` for setup, `.env` credentials,
+transport configuration, and MCP client examples.
+
+**Security:** configuration tools can change devices. The `confirm=true`
+parameter is an execution guard, not user authentication or authorization.
+`run_show_command` does not validate command semantics, so use it only for
+operational/read-only commands. Prefer stdio for local use. The HTTP/SSE modes
+do not add authentication in this project; HTTP binds to loopback by default.
+Do not expose them to untrusted networks. Use a trusted network and an
+authenticated access layer if remote access is needed. Keep real credentials
+in the ignored local `.env` file. SSH host keys are automatically accepted,
+and HTTPS certificate verification is disabled by default; review these
+settings before connecting outside an isolated lab.
