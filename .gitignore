@@ -1,0 +1,9 @@
+# Generated Containerlab node state, certificates, and runtime data
+/clab-palo-dual-isp-simple/
+/configs/
+
+# Local firewall export contains password hashes; provide it outside public Git
+/palo-dual-isp-simple-configs/firewall.xml
+
+# Separate local automation utility and its credentials
+/mcp-lab-server/

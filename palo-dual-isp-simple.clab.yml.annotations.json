@@ -1,0 +1,147 @@
+{
+  "freeTextAnnotations": [],
+  "freeShapeAnnotations": [],
+  "trafficRateAnnotations": [],
+  "scriptButtonAnnotations": [],
+  "groupStyleAnnotations": [],
+  "networkNodeAnnotations": [],
+  "nodeAnnotations": [
+    {
+      "id": "isp1",
+      "interfacePattern": "Ethernet0/{n:1}",
+      "position": {
+        "x": 260,
+        "y": 100
+      }
+    },
+    {
+      "id": "isp2",
+      "interfacePattern": "Ethernet0/{n:1}",
+      "position": {
+        "x": 480,
+        "y": 100
+      }
+    },
+    {
+      "id": "firewall",
+      "interfacePattern": "Ethernet1/{n}",
+      "position": {
+        "x": 360,
+        "y": 220
+      }
+    },
+    {
+      "id": "leaf1",
+      "interfacePattern": "Ethernet{n:1-5}",
+      "position": {
+        "x": -180,
+        "y": 780
+      }
+    },
+    {
+      "id": "leaf3",
+      "interfacePattern": "Ethernet{n:1-5}",
+      "position": {
+        "x": 480,
+        "y": 760
+      }
+    },
+    {
+      "id": "spine1",
+      "interfacePattern": "Ethernet{n:1-5}",
+      "position": {
+        "x": -60,
+        "y": 540
+      }
+    },
+    {
+      "id": "spine3",
+      "interfacePattern": "Ethernet{n:1-5}",
+      "position": {
+        "x": 580,
+        "y": 540
+      }
+    },
+    {
+      "id": "superspine1",
+      "interfacePattern": "Ethernet{n:1-5}",
+      "position": {
+        "x": 160,
+        "y": 360
+      }
+    },
+    {
+      "id": "superspine2",
+      "interfacePattern": "Ethernet{n:1-5}",
+      "position": {
+        "x": 540,
+        "y": 360
+      }
+    },
+    {
+      "id": "client1",
+      "position": {
+        "x": -180,
+        "y": 1040
+      }
+    },
+    {
+      "id": "client3",
+      "position": {
+        "x": 480,
+        "y": 1040
+      }
+    },
+    {
+      "id": "leaf2",
+      "interfacePattern": "Ethernet{n:1-5}",
+      "position": {
+        "x": 160,
+        "y": 780
+      }
+    },
+    {
+      "id": "leaf4",
+      "interfacePattern": "Ethernet{n:1-5}",
+      "position": {
+        "x": 840,
+        "y": 760
+      }
+    },
+    {
+      "id": "spine2",
+      "interfacePattern": "Ethernet{n:1-5}",
+      "position": {
+        "x": 80,
+        "y": 540
+      }
+    },
+    {
+      "id": "spine4",
+      "interfacePattern": "Ethernet{n:1-5}",
+      "position": {
+        "x": 720,
+        "y": 540
+      }
+    },
+    {
+      "id": "client4",
+      "position": {
+        "x": 840,
+        "y": 1040
+      }
+    },
+    {
+      "id": "client2",
+      "position": {
+        "x": 160,
+        "y": 1040
+      }
+    }
+  ],
+  "edgeAnnotations": [],
+  "aliasEndpointAnnotations": [],
+  "viewerSettings": {
+    "nodeStyle": "boxed"
+  }
+}
