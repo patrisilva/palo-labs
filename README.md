@@ -34,43 +34,55 @@ VLAN 20. The firewall inspects traffic between the two VLANs.
 - `palo-dual-isp-simple.clab.yml` — Containerlab topology, cabling, management
   addresses, and client interface startup commands.
 - `palo-dual-isp-simple.clab.yml.annotations.json` — topology diagram layout.
+- `palo-dual-isp-simple-configs/isp*.cfg` — Cisco IOL ISP configurations.
 - `palo-dual-isp-simple-configs/leaf*.cfg` — intended leaf configurations.
 - `palo-dual-isp-simple-configs/spine*.cfg` — intended spine configurations.
 - `palo-dual-isp-simple-configs/superspine*.cfg` — intended super-spine
   configurations, including the firewall-facing MLAG pair.
 - `palo-dual-isp-simple-configs/firewall.xml` — **not included in this public
-  repository**; see the firewall configuration section below.
+  repository**; see the firewall configuration section below. The topology
+  does not load this XML as a startup config.
 - `configs/` and `clab-palo-dual-isp-simple/` — generated runtime state and
   configuration snapshots; excluded from publication.
 - `mcp-lab-server/` — Python MCP server for inspecting and managing devices in
   the lab; see its [README](./mcp-lab-server/README.md).
 
-The EOS `.cfg` files are configuration references and are not currently
-attached to the switch nodes through `startup-config` in the topology. Apply
-them to the switches or configure the topology to load them as appropriate for
-your workflow.
+The cEOS and Cisco IOL `.cfg` files are attached to their corresponding nodes
+through `startup-config`. `enforce-startup-config: true` makes Containerlab
+prefer these topology files over cached node configs in the lab directory.
+The `CLAB_MGMT_VRF: MGMT` setting is reflected in each config: `Management0`,
+its default route, and the management API listeners use the `MGMT` VRF.
+The switch and ISP configs use lab-only `admin` / `admin` credentials; change
+them before exposing the lab beyond a trusted environment.
 
 ## Requirements
 
 - Containerlab and Docker.
 - Arista cEOS image `ceos:4.35.4M`, available locally and licensed for your use.
-- Palo Alto PA-VM image `vrnetlab/paloalto_pa-vm:11.1.2` and any required
+- Palo Alto PA-VM image `vrnetlab/paloalto_pa-vm:11.2.5` and any required
   license.
 - Sufficient host resources for the virtual firewall and ten cEOS switches.
 
 ## Firewall XML and credentials
 
-The topology refers to
-`palo-dual-isp-simple-configs/firewall.xml` as the firewall's
-`startup-config`. The exported XML in the working lab contains password hashes,
-so it is deliberately excluded from this public repository.
+The exported XML in the working lab contains password hashes, so it is
+deliberately excluded from this public repository. PAN-OS `startup-config`
+expects CLI commands; it does not accept an exported XML configuration as a
+startup-config. The `load_firewall_config.py` script imports the XML configured
+by `config_file` in `palo-dual-isp-simple-configs/.env`, loads it, and commits
+it through the PAN-OS XML API:
 
-Before deploying, provide your own firewall XML at that path, or update the
-`startup-config` path in the topology to point to a local file. Do not commit
-firewall exports, password hashes, API keys, private keys, or certificates.
-After making changes on a running firewall, commit them in PAN-OS and export the
-configuration to your protected local file if you want to use it on a later
-deployment.
+```bash
+python3 load_firewall_config.py --insecure
+```
+
+`--insecure` disables TLS certificate verification and is intended only for the
+trusted lab's self-signed certificate. The script asks for confirmation before
+changing the firewall; use `--yes` only when running it non-interactively.
+
+Do not commit firewall exports, password hashes, API keys, private keys, or
+certificates.
+The `.env` file containing the firewall credentials is ignored by Git.
 
 The firewall configuration should provide tagged VLAN 10 and VLAN 20 gateways
 on the aggregate interface and security policies for the traffic you intend to
@@ -85,6 +97,11 @@ available:
 ```bash
 containerlab deploy -t palo-dual-isp-simple.clab.yml
 ```
+
+For an already deployed lab, changing startup-config settings requires
+`containerlab deploy -t palo-dual-isp-simple.clab.yml --reconfigure`. This
+destroys and redeploys the full lab, so save any live device configuration you
+need first.
 
 The topology's client `exec` commands configure `eth1` addresses and default
 routes on deployment. The management interfaces remain on `eth0`.
@@ -105,6 +122,15 @@ show mlag
 Generate client traffic before expecting remote MAC addresses in the VXLAN
 address table. VLAN 10-to-VLAN 20 testing also requires the firewall interfaces,
 routes, and security policy to be configured and committed.
+
+## Firewall GUI access from a remote location
+
+Forward a local port to the firewall management address through a host that can
+reach the lab:
+
+```bash
+ssh -L 8443:192.168.100.250:443 user@remote-host
+```
 
 ## MCP device-management server
 

@@ -9,61 +9,88 @@ mgmt:
 topology:
   kinds:
     paloalto_panos:
-      image: vrnetlab/paloalto_pa-vm:11.1.2
+      image: vrnetlab/paloalto_pa-vm:11.2.5
+      env:
+        QEMU_ADDITIONAL_ARGS: "-vnc 127.0.0.1:0"
     linux:
       image: ghcr.io/hellt/network-multitool
     arista_ceos:
       image: ceos:4.35.4M
+      env:
+        CLAB_MGMT_VRF: MGMT
     cisco_iol:
       image: vrnetlab/cisco_iol:17.16.01a
   nodes:
     isp1:
       kind: cisco_iol
       mgmt-ipv4: 192.168.100.251
+      startup-config: palo-dual-isp-simple-configs/isp1.cfg
+      enforce-startup-config: true
     isp2:
       kind: cisco_iol
       mgmt-ipv4: 192.168.100.252
+      startup-config: palo-dual-isp-simple-configs/isp2.cfg
+      enforce-startup-config: true
 
     firewall:
       kind: paloalto_panos
       mgmt-ipv4: 192.168.100.250
-      startup-config: palo-dual-isp-simple-configs/firewall.xml
       env:
         QEMU_CPU: host
 
     leaf1:
       kind: arista_ceos
       mgmt-ipv4: 192.168.100.101
+      startup-config: palo-dual-isp-simple-configs/leaf1.cfg
+      enforce-startup-config: true
     leaf2:
       kind: arista_ceos
       mgmt-ipv4: 192.168.100.102
+      startup-config: palo-dual-isp-simple-configs/leaf2.cfg
+      enforce-startup-config: true
     leaf3:
       kind: arista_ceos
       mgmt-ipv4: 192.168.100.103
+      startup-config: palo-dual-isp-simple-configs/leaf3.cfg
+      enforce-startup-config: true
     leaf4:
       kind: arista_ceos
       mgmt-ipv4: 192.168.100.104
+      startup-config: palo-dual-isp-simple-configs/leaf4.cfg
+      enforce-startup-config: true
 
     spine1:
       kind: arista_ceos
       mgmt-ipv4: 192.168.100.105
+      startup-config: palo-dual-isp-simple-configs/spine1.cfg
+      enforce-startup-config: true
     spine2:
       kind: arista_ceos
       mgmt-ipv4: 192.168.100.106
+      startup-config: palo-dual-isp-simple-configs/spine2.cfg
+      enforce-startup-config: true
     spine3:
       kind: arista_ceos
       mgmt-ipv4: 192.168.100.107
+      startup-config: palo-dual-isp-simple-configs/spine3.cfg
+      enforce-startup-config: true
     spine4:
       kind: arista_ceos
       mgmt-ipv4: 192.168.100.108
+      startup-config: palo-dual-isp-simple-configs/spine4.cfg
+      enforce-startup-config: true
 
 
     superspine1:
       kind: arista_ceos
       mgmt-ipv4: 192.168.100.10
+      startup-config: palo-dual-isp-simple-configs/superspine1.cfg
+      enforce-startup-config: true
     superspine2:
       kind: arista_ceos
       mgmt-ipv4: 192.168.100.11
+      startup-config: palo-dual-isp-simple-configs/superspine2.cfg
+      enforce-startup-config: true
 
 
     client1:
